@@ -1,0 +1,25 @@
+services:
+  freshkeep:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: freshkeep:latest
+    container_name: freshkeep
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "sqlite:////data/grocery_tracker.db"
+      STATIC_DIR: "/app/static"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      ALERT_RECIPIENT_EMAIL: "${ALERT_RECIPIENT_EMAIL:-}"
+    volumes:
+      - freshkeep_data:/data
+    restart: unless-stopped
+
+volumes:
+  freshkeep_data:

@@ -1,0 +1,571 @@
+/* Camera viewports, overlays, reticles, scan result cards, and shelf-life lookup */
+
+.scanner-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.scanner-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-dark-media);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-viewport--compact {
+  aspect-ratio: 16 / 8;
+}
+
+.scanner-reader-slot {
+  width: 100%;
+  height: 100%;
+}
+
+.scanner-hidden {
+  display: none;
+}
+
+/* Clean html5-qrcode video styling inside scanner container */
+#barcode-reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: var(--radius-md);
+}
+
+.scanner-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner-media--contain {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: var(--bg-dark-media);
+}
+
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  background-color: rgba(15, 23, 42, 0.94);
+  color: #e2e8f0;
+  gap: 0.5rem;
+}
+
+.scanner-overlay--loading {
+  background-color: rgba(15, 23, 42, 0.84);
+  color: #ffffff;
+}
+
+.scanner-overlay-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: #cbd5e1;
+  max-width: 24rem;
+  line-height: 1.45;
+}
+
+.scanner-overlay-status {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* Live framing reticle for expiry date scanning */
+.scanner-reticle-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-reticle {
+  width: 80%;
+  height: 40%;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+}
+
+.scanner-reticle--full {
+  width: 94%;
+  height: 88%;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.scanner-reticle-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background-color: rgba(0, 0, 0, 0.72);
+  color: #6ee7b7;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+}
+
+/* Live camera HUD bar */
+.scanner-hud {
+  pointer-events: none;
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  background-color: rgba(0, 0, 0, 0.64);
+  color: #ffffff;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(4px);
+}
+
+.scanner-hud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.scanner-hud-actions {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.scanner-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: none;
+  background: transparent;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.scanner-hud-btn:hover {
+  color: #ffffff;
+}
+
+.scanner-hud-btn--underline {
+  text-decoration: underline;
+}
+
+.scanner-hud-btn--torch-on {
+  color: #fde047;
+}
+
+/* Action toolbars */
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scanner-actions--bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .scanner-actions--bar {
+    flex-direction: row;
+  }
+}
+
+.scanner-manual-form {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+}
+
+.scanner-btn-grow {
+  flex: 1 1 11rem;
+}
+
+.scanner-btn-shrink-none {
+  flex-shrink: 0;
+}
+
+/* Context banner & scanned result cards */
+.scanner-context-banner {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  padding: 0.625rem 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.scanner-context-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scanner-context-hint {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--accent-text);
+}
+
+.scanner-code-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--accent-border);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.scanner-result-card {
+  border-radius: var(--radius-md);
+  border: 2px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.scanner-result-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.scanner-result-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+
+.scanner-result-title {
+  margin: 0.125rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.scanner-result-title--md {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.scanner-result-meta {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.scanner-result-meta--capitalize {
+  text-transform: capitalize;
+}
+
+.scanner-code-inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.scanner-engine-pill {
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.scanner-tip-box {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  padding: 0.625rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+}
+
+.scanner-result-alts {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--accent-border);
+}
+
+.scanner-demo-section {
+  padding-top: 0.25rem;
+}
+
+.scanner-demo-label {
+  margin: 0 0 0.375rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Unbranded manual shelf-life lookup panel */
+.shelf-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-subtle);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.shelf-panel-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.shelf-panel-subtitle {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.shelf-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .shelf-search-row {
+    flex-direction: row;
+  }
+}
+
+.shelf-search-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+}
+
+.shelf-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.shelf-search-input {
+  padding-left: 2.25rem;
+}
+
+.shelf-storage-select {
+  width: auto;
+  min-width: 7.5rem;
+}
+
+.shelf-loading {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+}
+
+.shelf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 15rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.shelf-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  transition: border-color 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .shelf-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.shelf-item:hover {
+  border-color: var(--accent-border);
+}
+
+.shelf-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.shelf-item-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shelf-item-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.shelf-item-cat {
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.shelf-item-days {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  row-gap: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.shelf-item-nonexp {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.shelf-custom-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.625rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.shelf-custom-btn:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
+}
+
+/* Shared icon sizing & states for scanner/modal/form components */
+.icon-xs {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.icon-2xl {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.icon-hero {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+.icon-accent {
+  color: var(--accent-text);
+}
+
+.icon-accent-bright {
+  color: #34d399;
+}
+
+.icon-danger {
+  color: var(--danger);
+}
+
+.icon-muted {
+  color: var(--text-muted);
+}
+
+.icon-spin {
+  animation: scanner-spin 1s linear infinite;
+}
+
+@keyframes scanner-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
